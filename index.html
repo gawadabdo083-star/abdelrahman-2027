@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تهنئة خاصة لعبد الرحمن جواد - 2027</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#030504;color:#fff;font-family:Tahoma,Arial,sans-serif;overflow:hidden}
+  #fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+    radial-gradient(2px 2px at 12% 18%,#f7d878 45%,transparent 60%),
+    radial-gradient(2px 2px at 78% 14%,#fff 45%,transparent 60%),
+    radial-gradient(2px 2px at 88% 68%,#42d88a 45%,transparent 60%),
+    radial-gradient(2px 2px at 22% 78%,#f7d878 45%,transparent 60%),
+    radial-gradient(1px 1px at 55% 42%,#fff 45%,transparent 60%);opacity:.8}
+  .page{position:relative;z-index:2;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center}
+  .panel{width:min(680px,100%);padding:26px 18px 34px}
+  .name{font-size:clamp(24px,5vw,38px);font-weight:bold;color:#55c8e8;text-shadow:0 0 18px #147caa;margin-bottom:30px}
+  .wish{font-size:clamp(30px,7vw,58px);font-weight:900;color:#f5d15d;text-shadow:0 3px 0 #7a3d00,0 0 24px #b88a15;margin:8px 0 16px}
+  .message{font-size:clamp(20px,4.5vw,32px);line-height:1.7;color:#f4e7b0;text-shadow:0 0 12px #a87913}
+  .year{font-size:clamp(72px,18vw,132px);font-weight:1000;letter-spacing:5px;line-height:1.1;margin:14px 0;
+    background:linear-gradient(180deg,#fff4a4,#ffbd28 48%,#bd6500);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #573000)}
+  .sub{color:#a8e7b9;font-size:18px;margin:12px 0 24px}
+  .launch{border:0;border-radius:12px;background:linear-gradient(90deg,#087b18,#18b52e);color:white;font-size:22px;font-weight:bold;padding:15px 34px;min-width:210px;cursor:pointer;box-shadow:0 0 22px #087b18aa}
+  .launch:hover{filter:brightness(1.15);transform:translateY(-2px)}
+  .entry{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+  input{width:min(360px,100%);border:2px solid #d9a900;border-radius:10px;padding:15px;text-align:center;font-size:18px;background:#111;color:#fff}
+  .hidden{display:none}
+  .spark{position:fixed;top:-20px;width:8px;height:14px;border-radius:2px;animation:fall 3.5s linear forwards;z-index:5;pointer-events:none}
+  .side-star{position:fixed;z-index:1;color:#f8d65c;font-size:22px;opacity:.75;animation:twinkle 2s ease-in-out infinite alternate;pointer-events:none}
+  @keyframes twinkle{from{opacity:.2;transform:scale(.7) rotate(0deg)}to{opacity:1;transform:scale(1.25) rotate(25deg)}}
+  @keyframes fall{to{transform:translateY(110vh) rotate(760deg);opacity:.1}}
+  .glow{animation:pulse 1.8s ease-in-out infinite alternate}
+  @keyframes pulse{from{filter:drop-shadow(0 0 5px #d7a800)}to{filter:drop-shadow(0 0 24px #ffd84c)}}
+  footer{font-size:12px;color:#777;margin-top:22px}
+</style>
+</head>
+<body>
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<div class="stars"></div>
+<main class="page">
+  <section class="panel">
+    <div class="name">عبد الرحمن جواد</div>
+    <div class="wish glow">أتمنى لك</div>
+    <div id="intro" class="message">أن تكون سنتك مليئة بالفرح والنجاح</div>
+    <div class="year">2027</div>
+    <div id="personal" class="message hidden"></div>
+    <div class="sub">✨ عام جديد، وأحلام أقرب للتحقيق ✨</div>
+    <div class="entry" id="entry">
+      <input id="visitorName" value="عبد الرحمن جواد" aria-label="الاسم">
+      <button class="launch" onclick="startWish()">انطلاق 🚀</button>
+    </div>
+    <button class="launch hidden" id="again" onclick="startWish()">شاهد التهنئة مرة أخرى</button>
+    <footer>صُنعت خصيصًا لك ❤️</footer>
+  </section>
+</main>
+<script>
+
+const canvas=document.getElementById('fireworks');
+const ctx=canvas.getContext('2d');
+let W=0,H=0,particles=[],lastAuto=0;
+function resizeFireworks(){
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; H=window.innerHeight;
+  canvas.width=W*dpr; canvas.height=H*dpr;
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',resizeFireworks); resizeFireworks();
+
+function burst(x,y){
+  const colors=['#ffd84d','#27d875','#ff5555','#55aaff','#ffffff','#ff9f35'];
+  const count=58;
+  for(let i=0;i<count;i++){
+    const angle=(Math.PI*2*i/count)+Math.random()*.12;
+    const speed=1.3+Math.random()*4.2;
+    particles.push({
+      x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      life:55+Math.random()*30,max:85,
+      color:colors[Math.floor(Math.random()*colors.length)],
+      size:1.5+Math.random()*2.4
+    });
+  }
+}
+function animateFireworks(time){
+  ctx.clearRect(0,0,W,H);
+  if(time-lastAuto>1250){
+    burst(W*(.18+Math.random()*.64),H*(.12+Math.random()*.48));
+    lastAuto=time;
+  }
+  particles=particles.filter(p=>p.life>0);
+  for(const p of particles){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.035; p.vx*=.992; p.life--;
+    ctx.globalAlpha=Math.max(0,p.life/p.max);
+    ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  requestAnimationFrame(animateFireworks);
+}
+requestAnimationFrame(animateFireworks);
+
+for(let i=0;i<14;i++){
+  const star=document.createElement('span');
+  star.className='side-star';
+  star.textContent=['✦','✧','✨'][i%3];
+  star.style.left=(4+Math.random()*92)+'%';
+  star.style.top=(5+Math.random()*88)+'%';
+  star.style.animationDelay=(Math.random()*2)+'s';
+  document.body.appendChild(star);
+}
+
+
+function startWish(){
+  const name=(document.getElementById('visitorName').value.trim()||'عبد الرحمن جواد');
+  document.getElementById('intro').classList.add('hidden');
+  document.getElementById('entry').classList.add('hidden');
+  document.getElementById('personal').textContent='كل سنة وأنت طيب يا '+name+'! أتمنى لك عامًا مليئًا بالتوفيق واللحظات الجميلة 🎉';
+  document.getElementById('personal').classList.remove('hidden');
+  document.getElementById('again').classList.remove('hidden');
+  burst(window.innerWidth*.5,window.innerHeight*.38);
+  burst(window.innerWidth*.28,window.innerHeight*.28);
+  burst(window.innerWidth*.72,window.innerHeight*.28);
+  for(let i=0;i<130;i++){
+    const s=document.createElement('i');s.className='spark';
+    s.style.left=Math.random()*100+'vw';
+    s.style.background=['#f7d34b','#26c96b','#e84b4b','#4c9fff','#fff'][Math.floor(Math.random()*5)];
+    s.style.animationDelay=(Math.random()*1.8)+'s';
+    s.style.animationDuration=(2.5+Math.random()*2)+'s';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),5200);
+  }
+}
+</script>
+</body>
+</html>
